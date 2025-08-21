@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tebak Isi • Mystery Box</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg-1:#0f172a; /* slate-900 */
+      --bg-2:#111827; /* gray-900 */
+      --accent:#22d3ee; /* cyan-400 */
+      --accent-2:#a78bfa; /* violet-400 */
+      --text:#e5e7eb; /* gray-200 */
+      --muted:#94a3b8; /* slate-400 */
+      --good:#34d399; /* emerald-400 */
+      --bad:#f87171; /* red-400 */
+      --glass:rgba(255,255,255,.08);
+      --shadow: 0 20px 40px rgba(0,0,0,.35);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family:Poppins,system-ui,Segoe UI,Roboto,Arial,sans-serif; color:var(--text);
+      background: radial-gradient(1200px 600px at 20% 10%, rgba(34,211,238,.15), transparent 60%),
+                  radial-gradient(1200px 600px at 80% 0%, rgba(167,139,250,.18), transparent 60%),
+                  linear-gradient(135deg,var(--bg-1),var(--bg-2));
+      background-attachment: fixed;
+      overflow-x:hidden;
+      animation: sky 16s ease-in-out infinite alternate;
+    }
+    @keyframes sky{from{filter:hue-rotate(0)} to{filter:hue-rotate(18deg)}}
+
+    .wrap{max-width:1000px; margin:0 auto; padding: clamp(16px, 2vw, 28px);}    
+
+    header{
+      display:flex; align-items:center; justify-content:space-between; gap:16px; margin: 12px 0 24px;
+    }
+    .brand{display:flex; align-items:center; gap:12px}
+    .logo{width:44px; height:44px; border-radius:14px; background:linear-gradient(135deg,var(--accent),var(--accent-2)); box-shadow:var(--shadow); display:grid; place-items:center; transform:rotate(10deg)}
+    .logo b{font-size:22px; color:#0b1020; text-shadow:0 2px 10px rgba(255,255,255,.35)}
+    h1{margin:0; font-size:clamp(20px,4vw,32px); letter-spacing:.2px}
+    .sub{color:var(--muted); font-size:clamp(12px,2.2vw,14px); margin-top:-6px}
+
+    .hud{display:flex; gap:10px; align-items:center; flex-wrap:wrap}
+    .chip{background:var(--glass); border:1px solid rgba(255,255,255,.09); padding:10px 12px; border-radius:12px; backdrop-filter: blur(8px); box-shadow:var(--shadow); font-weight:600}
+    .btn{border:none; cursor:pointer; padding:10px 14px; border-radius:12px; font-weight:700; letter-spacing:.3px; color:#0b1020; background:linear-gradient(135deg,var(--accent),var(--accent-2)); box-shadow:0 12px 24px rgba(0,0,0,.3); transition: transform .18s ease, filter .18s ease}
+    .btn:hover{transform: translateY(-2px) scale(1.02)}
+    .btn:active{transform: translateY(0) scale(.98)}
+
+    /* Card (Mystery Box) */
+    .stage{display:grid; place-items:center; margin: 16px 0 26px}
+    .box3d{ width:min(620px, 95vw); aspect-ratio:16/9; perspective:1200px;}
+    .card{position:relative; width:100%; height:100%; transform-style:preserve-3d; transition: transform 900ms cubic-bezier(.2,.8,.2,1); border-radius:22px; box-shadow: var(--shadow);}
+    .card.revealed{ transform: rotateY(180deg) }
+
+    .face{ position:absolute; inset:0; backface-visibility: hidden; border-radius:22px; overflow:hidden;}
+    .front{ background:
+      radial-gradient(180px 100px at 20% 30%, rgba(255,255,255,.06), transparent),
+      radial-gradient(180px 100px at 80% 70%, rgba(255,255,255,.05), transparent),
+      linear-gradient(165deg, rgba(255,255,255,.08), rgba(255,255,255,.02));
+      border:1px solid rgba(255,255,255,.12);
+      display:grid; place-items:center;
+    }
+    .question{display:grid; place-items:center; gap:8px}
+    .qmark{font-size: clamp(48px, 10vw, 120px); line-height:1; filter: drop-shadow(0 20px 24px rgba(0,0,0,.35)); animation: float 3.6s ease-in-out infinite}
+    .spark{position:absolute; inset:auto auto 10% 10%; font-size: clamp(16px,4vw,28px); opacity:.8; animation: float2 4.6s ease-in-out infinite}
+    .spark:nth-child(2){inset:auto 10% 16% auto; animation-duration: 5.2s}
+    .spark:nth-child(3){inset:10% auto auto 50%; animation-duration: 6.1s}
+
+    @keyframes float{ 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+    @keyframes float2{ 0%,100%{transform:translateY(0) rotate(-6deg)} 50%{transform:translateY(-6px) rotate(6deg)} }
+
+    .back{ transform: rotateY(180deg); background: linear-gradient(135deg, rgba(34,211,238,.12), rgba(167,139,250,.12)); border:1px solid rgba(255,255,255,.14); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; text-align:center; padding:22px}
+    .answer{font-size: clamp(22px, 4vw, 36px); font-weight:800; letter-spacing:.4px}
+    .emoji{font-size: clamp(28px, 6vw, 56px)}
+    .cat{color:#0b1020; background:linear-gradient(135deg,var(--good),#a7f3d0); padding:6px 10px; border-radius:999px; font-weight:800}
+
+    /* Controls */
+    .panel{ background:var(--glass); border:1px solid rgba(255,255,255,.08); border-radius:18px; padding:14px; display:grid; gap:12px; backdrop-filter: blur(10px); box-shadow: var(--shadow);}
+    form{display:grid; grid-template-columns: 1fr auto auto auto; gap:10px}
+    input[type="text"]{
+      width:100%; padding:14px 16px; border-radius:12px; border:1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.06); color:var(--text); font:inherit; outline:none; transition:border-color .2s ease, transform .12s ease;
+    }
+    input[type="text"]:focus{ border-color: var(--accent); box-shadow: 0 0 0 6px rgba(34,211,238,.08)}
+    .btn-secondary{background: rgba(255,255,255,.06); color:var(--text); border:1px solid rgba(255,255,255,.14); box-shadow: none}
+    .btn-secondary:hover{filter: brightness(1.1)}
+
+    .hints{ display:flex; flex-wrap:wrap; gap:8px}
+    .hint{ padding:8px 10px; background: rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.12); border-radius:12px; color:var(--muted)}
+
+    .feedback{ min-height:22px; font-weight:700; letter-spacing:.2px }
+    .ok{ color: var(--good)}
+    .no{ color: var(--bad)}
+
+    footer{ margin: 18px 0 8px; color: var(--muted); font-size: 13px; text-align:center}
+
+    /* Shake animation for wrong guess */
+    .shake{ animation: shake .3s ease }
+    @keyframes shake{ 0%,100%{ transform: translateX(0)} 25%{ transform: translateX(-6px)} 75%{ transform: translateX(6px)} }
+
+    /* Confetti Canvas */
+    #confetti{ position: fixed; inset:0; pointer-events:none }
+
+    /* Light mode toggle */
+    .light body{}
+    .light-theme{
+      --bg-1:#f8fafc; --bg-2:#eef2ff; --text:#0b1220; --muted:#475569; --glass:rgba(255,255,255,.66); --shadow:0 14px 26px rgba(2,6,23,.15);
+    }
+    .light-theme body{ background: radial-gradient(900px 500px at 20% 0%, rgba(34,211,238,.12), transparent 60%), radial-gradient(900px 500px at 80% 10%, rgba(167,139,250,.15), transparent 60%), linear-gradient(135deg,#f8fafc,#eef2ff) }
+    .light-theme .front{ background: linear-gradient(165deg, rgba(2,6,23,.06), rgba(2,6,23,.02)) }
+  </style>
+</head>
+<body>
+  <canvas id="confetti"></canvas>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo" aria-hidden="true"><b>?</b></div>
+        <div>
+          <h1>Tebak Isi • Mystery Box</h1>
+          <div class="sub">Masukkan tebakanmu, buka petunjuk, dan pecahkan misterinya ✨</div>
+        </div>
+      </div>
+      <div class="hud">
+        <div class="chip">Skor: <span id="score">0</span></div>
+        <div class="chip">Streak: <span id="streak">0</span> 🔥</div>
+        <button id="theme" class="btn" type="button" aria-label="Ganti tema">Ganti Tema</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="stage">
+        <div class="box3d">
+          <div class="card" id="card" aria-live="polite">
+            <div class="face front">
+              <div class="question">
+                <div class="qmark">❓</div>
+                <div class="spark">✨</div>
+                <div class="spark">⭐</div>
+                <div class="spark">🌟</div>
+              </div>
+            </div>
+            <div class="face back">
+              <div class="emoji" id="answerEmoji">🎁</div>
+              <div class="answer" id="answerText">Terjawab!</div>
+              <div class="cat" id="answerCat">Kategori</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" aria-label="Kontrol permainan">
+        <form id="guessForm" autocomplete="off">
+          <input id="guess" type="text" placeholder="Tebak isinya… (contoh: apel, kucing, payung)" aria-label="Input tebakan" />
+          <button class="btn" type="submit">Tebak!</button>
+          <button id="hintBtn" class="btn btn-secondary" type="button">Petunjuk</button>
+          <button id="skipBtn" class="btn btn-secondary" type="button">Lewati</button>
+        </form>
+        <div class="hints" id="hints" aria-live="polite"></div>
+        <div class="feedback" id="feedback"></div>
+      </section>
+    </main>
+
+    <footer>
+      Dibuat dengan HTML + CSS + sedikit JS supaya interaktif dan animasinya halus. ✌️
+    </footer>
+  </div>
+
+<script>
+// ===================== Data =====================
+const BANK = [
+  {a:"apel", k:"Buah", e:"🍎", h:["Warnanya merah/ hijau", "Newton pernah terinspirasi karenanya", "Kulitnya tipis dan renyah"]},
+  {a:"pisang", k:"Buah", e:"🍌", h:["Kuning", "Kera suka", "Bentuknya melengkung"]},
+  {a:"mangga", k:"Buah", e:"🥭", h:["Manis saat matang", "Sering dijadikan rujak", "Biji besar di dalam"]},
+  {a:"semangka", k:"Buah", e:"🍉", h:["Dagingnya merah/ kuning", "Berbiji hitam kecil", "Segar dimakan saat panas"]},
+  {a:"jeruk", k:"Buah", e:"🍊", h:["Sitrus", "Sari kaya vitamin C", "Kulitnya mudah dikupas"]},
+  {a:"durian", k:"Buah", e:"", h:["Raja buah", "Aromanya kuat sekali", "Kulitnya berduri"]},
+
+  {a:"kucing", k:"Hewan", e:"🐱", h:["Suka mengeong", "Tidur 12-16 jam", "Suka bermain benang"]},
+  {a:"anjing", k:"Hewan", e:"🐶", h:["Teman setia", "Menggonggong", "Banyak ras"]},
+  {a:"gajah", k:"Hewan", e:"🐘", h:["Berbelalai", "Telinga besar", "Hewan darat besar"]},
+  {a:"harimau", k:"Hewan", e:"🐯", h:["Loreng", "Kucing besar", "Pemangsa puncak"]},
+  {a:"hiu", k:"Hewan", e:"🦈", h:["Ikan predator", "Banyak gigi", "Berenang di laut"]},
+  {a:"ular", k:"Hewan", e:"🐍", h:["Tidak punya kaki", "Merayap", "Beberapa berbisa"]},
+
+  {a:"payung", k:"Benda", e:"☂️", h:["Dipakai saat hujan", "Bisa dilipat", "Pegangan di tangan"]},
+  {a:"sepeda", k:"Benda", e:"🚲", h:["Digerakkan dengan pedal", "Dua roda", "Ada gir dan rantai"]},
+  {a:"jam tangan", k:"Benda", e:"⌚", h:["Dipakai di pergelangan", "Menunjukkan waktu", "Jarum/ layar"]},
+  {a:"pensil", k:"Benda", e:"✏️", h:["Untuk menulis", "Bisa dihapus", "Ada grafit"]},
+  {a:"kacamata", k:"Benda", e:"👓", h:["Membantu melihat", "Dua lensa", "Dipakai di wajah"]},
+
+  {a:"sekolah", k:"Tempat", e:"🏫", h:["Belajar", "Ada kelas dan guru", "Bel berbunyi"]},
+  {a:"pantai", k:"Tempat", e:"🏖️", h:["Pasir & ombak", "Sering ada kelapa", "Matahari terbenam indah"]},
+  {a:"gunung", k:"Tempat", e:"⛰️", h:["Tinggi", "Puncak & jalur pendakian", "Suhu cenderung dingin"]},
+  {a:"perpustakaan", k:"Tempat", e:"", h:["Banyak buku", "Tempat tenang", "Pustakawan"]},
+
+  {a:"nasi goreng", k:"Makanan", e:"", h:["Tumis malam populer", "Pakai kecap/ telur", "Sering dijual abang gerobak"]},
+  {a:"bakso", k:"Makanan", e:"", h:["Bulat", "Kuah panas", "Sering dengan mie/ bihun"]},
+  {a:"sate", k:"Makanan", e:"", h:["Tusuk-tusuk", "Dibakar", "Bumbu kacang/ kecap"]},
+  {a:"rendang", k:"Makanan", e:"", h:["Hitam kecokelatan", "Dimasak lama", "Daging berbumbu Minang"]},
+];
+
+// ===================== Helpers =====================
+const $ = (q, s=document) => s.querySelector(q);
+const $$ = (q, s=document) => Array.from(s.querySelectorAll(q));
+const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9\s]/g,'').trim();
+
+// Levenshtein distance for typo tolerance
+function lev(a,b){
+  a = norm(a); b = norm(b);
+  if(!a.length) return b.length; if(!b.length) return a.length;
+  const v0 = new Array(b.length+1), v1 = new Array(b.length+1);
+  for(let i=0;i<v0.length;i++) v0[i]=i;
+  for(let i=0;i<a.length;i++){
+    v1[0]=i+1;
+    for(let j=0;j<b.length;j++){
+      const cost = a[i]===b[j]?0:1;
+      v1[j+1]=Math.min(v1[j]+1, v0[j+1]+1, v0[j]+cost);
+    }
+    for(let j=0;j<v0.length;j++) v0[j]=v1[j];
+  }
+  return v0[b.length];
+}
+function isClose(guess, answer){
+  const g = norm(guess), a = norm(answer);
+  if(!g) return false;
+  if(a.includes(g) || g.includes(a)) return true;
+  const d = lev(g,a);
+  const tol = Math.max(2, Math.floor(a.length*0.22));
+  return d <= tol;
+}
+
+// ===================== State =====================
+let score=0, streak=0, current=null, pool=[...BANK.keys()], hintIndex=0, revealed=false;
+
+function drawCard(){
+  // Refill pool if needed
+  if(pool.length===0) pool=[...BANK.keys()];
+  const pickIndex = pool.splice(Math.floor(Math.random()*pool.length),1)[0];
+  current = BANK[pickIndex]; hintIndex=0; revealed=false;
+
+  $('#card').classList.remove('revealed');
+  $('#answerEmoji').textContent = current.e || '🎁';
+  $('#answerText').textContent = current.a.charAt(0).toUpperCase()+current.a.slice(1);
+  $('#answerCat').textContent = current.k;
+  $('#hints').innerHTML = '';
+  $('#feedback').textContent = '';
+  $('#guess').value='';
+  $('#guess').focus();
+}
+
+// ===================== Confetti =====================
+const confetti = (()=>{
+  const cv = document.getElementById('confetti');
+  const ctx = cv.getContext('2d');
+  let W,H, pieces=[]; let raf;
+  function resize(){ W = cv.width = innerWidth; H = cv.height = innerHeight }
+  addEventListener('resize', resize); resize();
+  function burst(x=W/2, y=H/3, n=120){
+    for(let i=0;i<n;i++){
+      pieces.push({
+        x, y,
+        vx: (Math.random()*2-1)*6,
+        vy: (Math.random()*-1)*10-4,
+        g: .25 + Math.random()*.15,
+        s: 4+Math.random()*4,
+        a: Math.random()*Math.PI,
+        life: 60+Math.random()*40
+      });
+    }
+    if(!raf) loop();
+  }
+  function loop(){
+    raf = requestAnimationFrame(loop);
+    ctx.clearRect(0,0,W,H);
+    for(const p of pieces){
+      p.vy += p.g; p.x += p.vx; p.y += p.vy; p.a += .1; p.life -= 1;
+      ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.a);
+      ctx.fillStyle = `hsl(${(p.x+p.y)%360} 90% 60%)`;
+      ctx.fillRect(-p.s/2,-p.s/2,p.s,p.s);
+      ctx.restore();
+    }
+    pieces = pieces.filter(p=>p.life>0 && p.y<H+20);
+    if(pieces.length===0){ cancelAnimationFrame(raf); raf=null; }
+  }
+  return {burst};
+})();
+
+// ===================== Game Logic =====================
+function correct(){
+  revealed=true; streak++; score+=10 + Math.min(10, Math.floor(Math.random()*6));
+  $('#card').classList.add('revealed');
+  $('#feedback').textContent = 'Benar! Mantap!';
+  $('#feedback').className='feedback ok';
+  $('#score').textContent = score; $('#streak').textContent = streak;
+  confetti.burst();
+}
+function wrong(){
+  streak = 0; $('#streak').textContent = streak;
+  $('#feedback').textContent = 'Belum tepat, coba lagi!';
+  $('#feedback').className='feedback no';
+  const input = $('#guess'); input.classList.remove('shake');
+  void input.offsetWidth; input.classList.add('shake');
+}
+
+function revealHint(){
+  if(!current) return; const h = current.h[hintIndex];
+  if(typeof h !== 'undefined'){
+    const el = document.createElement('span'); el.className='hint'; el.textContent = `• ${h}`;
+    $('#hints').appendChild(el); hintIndex++;
+  } else {
+    // habis: tampilkan huruf pertama dan panjang
+    const extra = `${current.a[0].toUpperCase()}… (${current.a.length} huruf)`;
+    const el = document.createElement('span'); el.className='hint'; el.textContent = `• ${extra}`;
+    $('#hints').appendChild(el);
+  }
+}
+
+$('#guessForm').addEventListener('submit', (e)=>{
+  e.preventDefault(); if(!current) return;
+  const g = $('#guess').value; if(!g.trim()) return;
+  if(isClose(g, current.a)){ correct(); }
+  else { wrong(); revealHint(); }
+});
+
+$('#hintBtn').addEventListener('click', ()=> revealHint());
+$('#skipBtn').addEventListener('click', ()=>{ if(!current) return; streak=0; $('#streak').textContent=streak; $('#feedback').textContent=`Lewati. Jawabannya: ${current.a}`; $('#feedback').className='feedback'; $('#card').classList.add('revealed'); revealed=true; });
+
+// Klik kartu untuk next jika sudah terbuka
+$('#card').addEventListener('click', ()=>{ if(revealed) drawCard(); });
+
+// Tema toggle
+const root = document.documentElement;
+$('#theme').addEventListener('click', ()=>{
+  if(root.classList.contains('light-theme')){ root.classList.remove('light-theme'); }
+  else { root.classList.add('light-theme'); }
+});
+
+// Mulai!
+addEventListener('load', drawCard);
+</script>
+</body>
+</html>
